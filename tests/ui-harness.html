@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --vscode-font-family: -apple-system, BlinkMacSystemFont, sans-serif; --vscode-font-size: 13px; --vscode-editor-font-family: Menlo, monospace;
+    --vscode-foreground: #cccccc; --vscode-descriptionForeground: #9d9d9d; --vscode-errorForeground: #f85149; --vscode-focusBorder: #0078d4;
+    --vscode-input-background: #313131; --vscode-input-foreground: #cccccc; --vscode-input-border: #3c3c3c; --vscode-panel-border: #2b2b2b;
+    --vscode-dropdown-background: #313131; --vscode-dropdown-foreground: #cccccc; --vscode-dropdown-border: #3c3c3c;
+    --vscode-button-background: #0078d4; --vscode-button-foreground: #fff; --vscode-button-hoverBackground: #026ec1;
+    --vscode-button-secondaryBackground: #313131; --vscode-button-secondaryForeground: #ccc; --vscode-button-secondaryHoverBackground: #3c3c3c;
+    --vscode-editorWarning-foreground: #cca700; --vscode-textLink-foreground: #4daafc; --vscode-textLink-activeForeground: #4daafc;
+    --vscode-disabledForeground: #6b6b6b; --vscode-panelTitle-activeBorder: #0078d4; --vscode-charts-purple: #b180d7;
+  }
+  body { background: #1f1f1f; }
+</style>
+<link rel="stylesheet" href="../media/webview.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const scenario = new URLSearchParams(location.search).get('s') || 'missing';
+  window.posted = [];
+  const post = (m) => setTimeout(() => window.postMessage(m, '*'), 0);
+  const request = { method: 'GET', url: '{{baseUrl}}/v1/orders/{{orderId}}/lookup?x={{token}}', headers: [{ name: 'Authorization', value: 'Bearer {{token}}', enabled: true }, { name: 'X-Debug', value: '1', enabled: false }], body: '' };
+  const missing = [{ name: 'orderId', valid: true, secret: false, environments: [{ name: 'dev', secret: false, production: false }, { name: 'prod', secret: false, production: true }] }];
+  const segments = [
+    { text: 'https://api.example.com', name: 'baseUrl', state: 'public', source: 'env.json' }, { text: '/v1/orders/' },
+    { text: '{{orderId}}', name: 'orderId', state: 'missing' }, { text: '/lookup?x=' },
+    { text: '{{token}}', name: 'token', state: 'secret', source: 'SECRETS' },
+  ];
+  window.acquireVsCodeApi = () => ({ postMessage(m) {
+    window.posted.push(m);
+    if (m.type === 'ready') {
+      post({ type: 'load', request, title: 'lookup', breadcrumb: 'orders › generated' });
+      post({ type: 'environment', active: scenario === 'prod' ? 'prod' : null, names: ['dev', 'prod'], production: scenario === 'prod' });
+    }
+    if (m.type === 'preview') post({ type: 'preview', url: segments.map((s) => s.text).join(''), segments, missing: scenario === 'response' || scenario === 'prod' ? [] : missing });
+    if (m.type === 'send') {
+      if (scenario === 'response' || scenario === 'prod') post({ type: 'response', response: { status: 200, statusText: 'OK', durationMs: 42, sizeBytes: 123, truncated: false, httpVersion: '1.1', rawHeaders: ['Content-Type', 'application/json'], body: '{"id":1,"ok":true,"name":"x"}', pretty: '{\n  "id": 1,\n  "ok": true,\n  "name": "x"\n}' } });
+      else post({ type: 'failed', kind: 'missing', message: 'Undefined variables: orderId.', missing, problems: ['env.json: invalid JSON'] });
+    }
+  } });
+  window.addEventListener('error', (e) => { document.title = 'ERROR ' + e.message; });
+</script>
+<script src="../media/webview.js"></script>
+</body>
+</html>

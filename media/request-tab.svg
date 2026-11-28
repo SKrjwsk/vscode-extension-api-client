@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580" role="img" aria-label="Synthetic VS Code window: the Endpoints tree lists a project, a folder, requests with their methods and saved responses; the request tab shows the environment, method and URL, a preview line with the secret kept as {{token}}, the headers table and a JSON response">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #cccccc; }
+    .head { font-size: 11px; font-weight: 600; fill: #bbbbbb; letter-spacing: 0.5px; }
+    .muted { fill: #8a8a8a; }
+    .bold { font-weight: 600; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .chev { fill: #a0a0a0; font-size: 11px; }
+    .get { fill: #3fb950; font-weight: 700; }
+    .post { fill: #d29922; font-weight: 700; }
+    .secret { fill: #b180d7; }
+    .key { fill: #9cdcfe; }
+    .str { fill: #ce9178; }
+    .num { fill: #b5cea8; }
+    .kw { fill: #569cd6; }
+    .ok { fill: #3fb950; font-weight: 700; }
+    .icon { fill: none; stroke: #858585; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-on { fill: none; stroke: #e0e0e0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .line { stroke: #3c3c3c; stroke-width: 1; }
+  </style>
+
+  <!-- window -->
+  <rect width="960" height="580" rx="10" fill="#1e1e1e"/>
+  <rect width="960" height="30" rx="10" fill="#323233"/><rect y="20" width="960" height="10" fill="#323233"/>
+  <circle cx="18" cy="15" r="5" fill="#5a5a5a"/><circle cx="36" cy="15" r="5" fill="#5a5a5a"/><circle cx="54" cy="15" r="5" fill="#5a5a5a"/>
+  <text x="480" y="19" text-anchor="middle" font-size="12" class="muted">list-orders — shop (synthetic example)</text>
+
+  <!-- activity bar -->
+  <rect x="0" y="30" width="44" height="550" fill="#333333"/>
+  <path class="icon" d="M14 46h10l5 5v13H14z M24 46v5h5"/>
+  <circle class="icon" cx="21" cy="90" r="6"/><path class="icon" d="M25.5 94.5l4.5 4.5"/>
+  <rect x="0" y="122" width="2" height="30" fill="#e0e0e0"/>
+  <g transform="translate(10 125) scale(1)"><path class="icon-on" d="M4 6.5h13M13 2.5l4 4-4 4M20 13.5H7M11 9.5l-4 4 4 4"/></g>
+
+  <!-- endpoints tree -->
+  <rect x="44" y="30" width="266" height="550" fill="#252526"/>
+  <text class="head" x="60" y="52">API CLIENT: ENDPOINTS</text>
+  <text class="chev" x="58" y="80">▾</text><text x="72" y="80">services/orders</text><text class="muted" x="292" y="80" text-anchor="end">4 · dev</text>
+  <text class="chev" x="74" y="104">▾</text><text x="88" y="104">orders</text><text class="muted" x="292" y="104" text-anchor="end">3</text>
+  <rect x="44" y="113" width="266" height="22" fill="#37373d"/>
+  <text class="chev" x="90" y="128">▾</text><text x="104" y="128">list-orders</text><text class="muted" x="292" y="128" text-anchor="end">GET</text>
+  <circle cx="114" cy="148" r="4" fill="#3fb950"/><text class="muted" x="124" y="152" font-size="11.5">2026-11-28 10:42:07 · dev</text><text class="muted" x="300" y="152" text-anchor="end" font-size="11.5">200</text>
+  <circle cx="114" cy="172" r="4" fill="#f85149"/><text class="muted" x="124" y="176" font-size="11.5">2026-11-27 16:05:31 · dev</text><text class="muted" x="300" y="176" text-anchor="end" font-size="11.5">401</text>
+  <text x="104" y="200">create-order</text><text class="muted" x="292" y="200" text-anchor="end">POST</text>
+  <text x="104" y="224">get-order</text><text class="muted" x="292" y="224" text-anchor="end">GET</text>
+  <text class="chev" x="74" y="248">▸</text><text x="88" y="248">health</text><text class="muted" x="292" y="248" text-anchor="end">1</text>
+  <text class="head" x="60" y="290">.REQUESTS ON DISK</text>
+  <text class="mono muted" x="60" y="314" font-size="11.5">orders/list-orders.request.json</text>
+  <text class="mono muted" x="60" y="334" font-size="11.5">env.json · env.dev.json</text>
+  <text class="mono muted" x="60" y="354" font-size="11.5">.env.dev   (gitignored secrets)</text>
+  <text class="mono muted" x="60" y="374" font-size="11.5">.responses/  (gitignored)</text>
+
+  <!-- editor tab strip -->
+  <rect x="310" y="30" width="650" height="34" fill="#252526"/>
+  <rect x="310" y="30" width="150" height="34" fill="#1e1e1e"/>
+  <text x="330" y="52">list-orders</text><text class="muted" x="444" y="52">×</text>
+
+  <!-- header: breadcrumb + environment -->
+  <text class="muted" x="330" y="94">orders</text><text class="muted" x="378" y="94">›</text><text class="bold" x="392" y="94" font-size="14">list-orders</text>
+  <text class="muted" x="760" y="94">Environment</text>
+  <rect x="846" y="78" width="94" height="24" rx="3" fill="#313131" stroke="#3c3c3c"/><text x="858" y="95">dev</text><text class="chev" x="924" y="95">▾</text>
+
+  <!-- url bar -->
+  <rect x="330" y="114" width="510" height="34" rx="4" fill="#313131" stroke="#3c3c3c"/>
+  <text class="get" x="344" y="136">GET</text><text class="chev" x="378" y="136">▾</text>
+  <line class="line" x1="394" y1="114" x2="394" y2="148"/>
+  <text class="mono" x="406" y="136">{{baseUrl}}/v1/orders?status=open</text>
+  <rect x="850" y="114" width="90" height="34" rx="4" fill="#5a5a5a"/><text class="bold" x="895" y="136" text-anchor="middle" fill="#ffffff">Send</text>
+
+  <!-- preview line -->
+  <text class="mono muted" x="332" y="172">→</text>
+  <text class="mono" x="350" y="172">https://api.example.com</text><text class="mono muted" x="526" y="172">/v1/orders?status=open</text>
+
+  <!-- request tabs -->
+  <text class="muted" x="342" y="206">Params</text><text class="muted" x="390" y="206" font-size="11">1</text>
+  <text x="422" y="206">Headers</text><text class="muted" x="476" y="206" font-size="11">2</text>
+  <text class="muted" x="508" y="206">Body</text>
+  <line class="line" x1="330" y1="216" x2="940" y2="216"/>
+  <rect x="412" y="214" width="80" height="2" fill="#bbbbbb"/>
+
+  <!-- headers table -->
+  <rect x="330" y="228" width="610" height="84" rx="4" fill="none" stroke="#3c3c3c"/>
+  <text class="muted" x="370" y="246" font-size="12">Key</text><text class="muted" x="590" y="246" font-size="12">Value</text>
+  <line class="line" x1="330" y1="254" x2="940" y2="254"/>
+  <rect x="342" y="263" width="12" height="12" rx="2" fill="#8a8a8a"/><path d="M344.5 269l2.5 2.5 4.5-5" fill="none" stroke="#1e1e1e" stroke-width="1.6"/>
+  <text class="mono" x="370" y="274">Authorization</text><text class="mono" x="590" y="274">Bearer </text><text class="mono secret" x="646" y="274">{{token}}</text>
+  <line x1="646" y1="278" x2="716" y2="278" stroke="#b180d7" stroke-width="1" stroke-dasharray="1.5 2"/>
+  <line class="line" x1="330" y1="284" x2="940" y2="284"/>
+  <rect x="342" y="292" width="12" height="12" rx="2" fill="#8a8a8a"/><path d="M344.5 298l2.5 2.5 4.5-5" fill="none" stroke="#1e1e1e" stroke-width="1.6"/>
+  <text class="mono" x="370" y="303">Accept</text><text class="mono" x="590" y="303">application/json</text>
+
+  <!-- response -->
+  <line class="line" x1="330" y1="330" x2="940" y2="330"/>
+  <text class="bold" x="330" y="354">Response</text>
+  <text class="ok" x="404" y="354">200 OK</text><text class="muted" x="466" y="354">84 ms</text><text class="muted" x="516" y="354">1.2 KB</text>
+  <rect x="834" y="338" width="106" height="24" rx="3" fill="#3a3a3a"/><text x="887" y="355" text-anchor="middle" font-size="12">Save response</text>
+  <text x="342" y="388">Body</text><text class="muted" x="392" y="388">Headers</text>
+  <line class="line" x1="330" y1="396" x2="940" y2="396"/>
+  <rect x="332" y="394" width="44" height="2" fill="#bbbbbb"/>
+  <g>
+    <text class="mono" x="330" y="418">{</text>
+    <text class="mono" x="346" y="436"><tspan class="key">"orders"</tspan>: [</text>
+    <text class="mono" x="362" y="454">{</text>
+    <text class="mono" x="378" y="472"><tspan class="key">"id"</tspan>: <tspan class="num">9007199254740993</tspan>,</text>
+    <text class="mono" x="378" y="490"><tspan class="key">"status"</tspan>: <tspan class="str">"open"</tspan>,</text>
+    <text class="mono" x="378" y="508"><tspan class="key">"total"</tspan>: <tspan class="num">19.90</tspan>,</text>
+    <text class="mono" x="378" y="526"><tspan class="key">"paid"</tspan>: <tspan class="kw">false</tspan></text>
+    <text class="mono" x="362" y="544">}</text>
+    <text class="mono" x="346" y="562">]</text>
+    <text class="mono" x="330" y="574">}</text>
+  </g>
+</svg>

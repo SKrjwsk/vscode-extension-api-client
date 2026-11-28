@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-label="How API Client works: request files and public env files are read by the extension host together with the gitignored secrets files; the host resolves variables, checks allowedHosts and https, sends the request to the API and masks secrets in saved responses; the webview receives only variable names and states, never secret values">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #222222; font-size: 14px; }
+    .small { font-size: 12px; fill: #5f5f5f; }
+    .title { font-weight: 600; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .box { fill: #f4f4f4; stroke: #8a8a8a; stroke-width: 1.2; }
+    .core { fill: #f4f4f4; stroke: #3a3a3a; stroke-width: 2; }
+    .secret { fill: #f4f4f4; stroke: #3a3a3a; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .arrow { stroke: #8a8a8a; stroke-width: 1.6; fill: none; }
+    .head { fill: #8a8a8a; }
+    .label { font-size: 12px; fill: #5f5f5f; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6e6e6; }
+      .small, .label { fill: #a0a0a0; }
+      .box, .core, .secret { fill: #1c1c1c; }
+      .box { stroke: #767676; }
+      .core, .secret { stroke: #d0d0d0; }
+      .arrow { stroke: #767676; }
+      .head { fill: #767676; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+
+  <!-- files in the project -->
+  <rect class="box" x="20" y="24" width="250" height="118" rx="8"/>
+  <text class="title" x="36" y="50">In the repository</text>
+  <text class="mono small" x="36" y="74">.requests/&lt;api&gt;/*.request.json</text>
+  <text class="mono small" x="36" y="94">env.json, env.&lt;name&gt;.json</text>
+  <text class="small" x="36" y="118">method, URL, headers, body with</text>
+  <text class="small" x="36" y="134">{{variables}}; public values only</text>
+
+  <rect class="secret" x="20" y="166" width="250" height="104" rx="8"/>
+  <text class="title" x="36" y="192">Gitignored secrets</text>
+  <text class="mono small" x="36" y="216">.env, .env.&lt;name&gt;</text>
+  <text class="small" x="36" y="240">token=…</text>
+  <text class="small" x="36" y="258">allowedHosts=api.example.com</text>
+
+  <rect class="box" x="20" y="294" width="250" height="104" rx="8"/>
+  <text class="title" x="36" y="320">Saved responses</text>
+  <text class="mono small" x="36" y="344">.responses/&lt;api&gt;/&lt;request&gt;/</text>
+  <text class="small" x="36" y="368">secret values replaced by {{token}},</text>
+  <text class="small" x="36" y="386">Authorization and Set-Cookie by ***</text>
+
+  <!-- extension host -->
+  <rect class="core" x="330" y="60" width="260" height="290" rx="8"/>
+  <text class="title" x="348" y="88">Extension host (Node)</text>
+  <text class="small" x="348" y="116">1. resolve {{variables}}, later</text>
+  <text class="small" x="364" y="134">source overrides earlier</text>
+  <text class="small" x="348" y="160">2. stop on undefined variables:</text>
+  <text class="small" x="364" y="178">nothing reaches the server</text>
+  <text class="small" x="348" y="204">3. secret only to allowedHosts,</text>
+  <text class="small" x="364" y="222">over https (or loopback)</text>
+  <text class="small" x="348" y="248">4. production: confirm requests</text>
+  <text class="small" x="364" y="266">that can change data</text>
+  <text class="small" x="348" y="292">5. send with http/https, no CORS</text>
+  <text class="small" x="348" y="318">6. mask secrets before saving</text>
+
+  <!-- outputs -->
+  <rect class="box" x="650" y="60" width="230" height="104" rx="8"/>
+  <text class="title" x="666" y="86">API server</text>
+  <text class="mono small" x="666" y="110">https://api.example.com</text>
+  <text class="small" x="666" y="134">receives the real token,</text>
+  <text class="small" x="666" y="152">redirects are not followed</text>
+
+  <rect class="box" x="650" y="214" width="230" height="136" rx="8"/>
+  <text class="title" x="666" y="240">Request tab (webview)</text>
+  <text class="small" x="666" y="264">preview: public values filled in,</text>
+  <text class="small" x="666" y="282">secrets shown as {{token}}</text>
+  <text class="small" x="666" y="306">gets names and states only,</text>
+  <text class="small" x="666" y="324">never a secret value</text>
+
+  <!-- arrows -->
+  <path class="arrow" marker-end="url(#head)" d="M270 92 C300 92 300 120 328 120"/>
+  <path class="arrow" marker-end="url(#head)" d="M270 218 C300 218 300 210 328 210"/>
+  <path class="arrow" marker-end="url(#head)" d="M330 318 C300 318 300 346 272 346"/>
+  <path class="arrow" marker-end="url(#head)" d="M590 112 L648 112"/>
+  <path class="arrow" marker-end="url(#head)" d="M590 282 L648 282"/>
+  <path class="arrow" marker-end="url(#head)" d="M648 314 C620 314 620 300 592 300"/>
+  <text class="label" x="600" y="104">send</text>
+  <text class="label" x="596" y="274">preview</text>
+  <text class="label" x="602" y="330">edits</text>
+</svg>

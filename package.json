@@ -1,0 +1,213 @@
+{
+  "name": "api-client",
+  "displayName": "API Client",
+  "description": "Lightweight HTTP client for VS Code: requests live as .request.json files next to your code, secrets stay in gitignored dotenv files and never reach the webview.",
+  "version": "0.2.0",
+  "publisher": "skrjwsk",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SKrjwsk/vscode-extension-api-client.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SKrjwsk/vscode-extension-api-client/issues"
+  },
+  "homepage": "https://github.com/SKrjwsk/vscode-extension-api-client#readme",
+  "categories": [
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "http",
+    "rest",
+    "api",
+    "api client",
+    "http client",
+    "request",
+    "dotenv"
+  ],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "apiClientContainer",
+          "title": "API Client",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "apiClientContainer": [
+        {
+          "id": "apiClientRequests",
+          "name": "Endpoints"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "apiClient.refresh",
+        "title": "Refresh",
+        "category": "API Client",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apiClient.newRequest",
+        "title": "New request",
+        "category": "API Client",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiClient.openRequest",
+        "title": "Open request",
+        "category": "API Client"
+      },
+      {
+        "command": "apiClient.deleteRequest",
+        "title": "Delete request",
+        "category": "API Client",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiClient.deleteResponse",
+        "title": "Delete saved response",
+        "category": "API Client",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiClient.selectEnvironment",
+        "title": "Select environment",
+        "category": "API Client",
+        "icon": "$(server-environment)"
+      },
+      {
+        "command": "apiClient.editSecrets",
+        "title": "Edit secrets (.env)",
+        "category": "API Client",
+        "icon": "$(key)"
+      },
+      {
+        "command": "apiClient.runFolder",
+        "title": "Run all requests",
+        "category": "API Client",
+        "icon": "$(play-circle)"
+      },
+      {
+        "command": "apiClient.openEnvFile",
+        "title": "Open environment variables file",
+        "category": "API Client",
+        "icon": "$(json)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "apiClient.openRequest",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.deleteRequest",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.deleteResponse",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.selectEnvironment",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.editSecrets",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.runFolder",
+          "when": "false"
+        },
+        {
+          "command": "apiClient.openEnvFile",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "apiClient.newRequest",
+          "when": "view == apiClientRequests",
+          "group": "navigation"
+        },
+        {
+          "command": "apiClient.refresh",
+          "when": "view == apiClientRequests",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "apiClient.newRequest",
+          "when": "view == apiClientRequests && viewItem =~ /^apiClient(Project|Folder)$/",
+          "group": "inline"
+        },
+        {
+          "command": "apiClient.selectEnvironment",
+          "when": "view == apiClientRequests && viewItem == apiClientProject",
+          "group": "inline"
+        },
+        {
+          "command": "apiClient.editSecrets",
+          "when": "view == apiClientRequests && viewItem == apiClientProject",
+          "group": "inline"
+        },
+        {
+          "command": "apiClient.runFolder",
+          "when": "view == apiClientRequests && viewItem =~ /^apiClient(Project|Folder)$/",
+          "group": "inline"
+        },
+        {
+          "command": "apiClient.deleteRequest",
+          "when": "view == apiClientRequests && viewItem == apiClientRequest",
+          "group": "inline"
+        },
+        {
+          "command": "apiClient.deleteResponse",
+          "when": "view == apiClientRequests && viewItem == apiClientResponse",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "API Client",
+      "properties": {
+        "apiClient.maxDepth": {
+          "type": "number",
+          "default": 5,
+          "description": "How many directory levels below the workspace folder are searched for .requests directories"
+        },
+        "apiClient.timeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "description": "Request timeout in milliseconds"
+        },
+        "apiClient.excludeDirs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            "vendor",
+            "var",
+            "dist",
+            "build"
+          ],
+          "description": "Directory names that are not searched (hidden directories are always skipped, except .requests itself)"
+        }
+      }
+    }
+  }
+}
