@@ -1,7 +1,7 @@
 {
   "name": "api-client",
   "displayName": "API Client",
-  "description": "Lightweight HTTP client for VS Code: requests live as .request.json files next to your code, secrets stay in gitignored dotenv files and never reach the webview.",
+  "description": "Lightweight HTTP client for VS Code: requests live as .request.json files next to your code, secrets stay in gitignored dotenv files and are masked in the request tab and saved responses.",
   "version": "0.2.0",
   "publisher": "skrjwsk",
   "license": "MIT",
@@ -31,6 +31,13 @@
     "vscode": "^1.80.0"
   },
   "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "API Client reads request files and secrets of the workspace and sends HTTP requests from them, so it runs only in trusted workspaces."
+    },
+    "virtualWorkspaces": false
+  },
   "contributes": {
     "viewsContainers": {
       "activitybar": [
