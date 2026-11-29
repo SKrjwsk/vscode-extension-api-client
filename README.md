@@ -5,7 +5,7 @@
 
 # API Client
 
-**A small HTTP client for VS Code that keeps requests as `.request.json` files next to your code and keeps secrets out of the repository, the webview and saved responses.**
+**A small HTTP client for VS Code that keeps requests as `.request.json` files next to your code and keeps secrets out of the repository and masks them in the request tab and in saved responses.**
 
 [![CI](https://github.com/SKrjwsk/vscode-extension-api-client/actions/workflows/ci.yml/badge.svg)](https://github.com/SKrjwsk/vscode-extension-api-client/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -17,7 +17,7 @@ Big API clients keep your collections in their own app or cloud account. The req
 
 Plain `.http` files fix that, but the token usually ends up in the same folder: one careless commit, one agent that reads the file, one saved response with the `Authorization` header, and it is gone.
 
-API Client stores every request as a small JSON file in `.requests/` inside the project. Public variables sit in committed `env*.json` files, secrets in gitignored dotenv files. A secret is sent only to the hosts you allowed, the request tab only ever sees `{{token}}`, and saved responses are masked before they touch the disk.
+API Client stores every request as a small JSON file in `.requests/` inside the project. Public variables sit in committed `env*.json` files, secrets in gitignored dotenv files. A secret is sent only to the hosts its own secrets file allows, the request tab shows `{{token}}` instead of the value (also where a response echoes it back), and saved responses are masked before they touch the disk.
 
 ![A synthetic VS Code window: the Endpoints tree with requests and saved responses, and a request tab whose headers and preview show the secret as {{token}}](media/request-tab.svg)
 
@@ -60,11 +60,12 @@ Then run **Developer: Reload Window**.
 
 ![How API Client works](media/how-it-works.svg)
 
-- **The host does everything, the webview only displays.** Reading files, resolving variables, sending and saving run in the extension host. The request tab receives variable names and states (`public`, `secret`, `missing`), never a secret value.
+- **The host does everything, the webview only displays.** Reading files, resolving variables, sending and saving run in the extension host. The request tab receives variable names and states (`public`, `secret`, `missing`) instead of secret values, and responses and errors with secret values replaced by `{{name}}`.
 - **Nothing literal reaches the server.** An undefined `{{variable}}`, an invalid placeholder or a placeholder inside a variable value stops the send, and the tab lists what is missing and which environment defines it.
-- **Secrets follow the allow list, not the URL.** `allowedHosts` lives in the same gitignored file as the secret. Changing `baseUrl` in a committed `env.json` cannot redirect the token to another host, and plain `http` is refused except for loopback.
+- **Secrets follow the allow list, not the URL.** `allowedHosts` lives in the same gitignored file as the secret and applies only to the secrets of that file. Changing `baseUrl` in a committed `env.json` cannot redirect the token to another host, a secrets file committed to git is refused, and plain `http` is refused except for loopback.
 - **Responses stay as the server sent them.** JSON is re-indented without parsing, so large integers, `1.10` and duplicate keys are not altered. Headers are shown raw, in their original order.
-- **No symlink escapes.** Every read and write inside `.requests` refuses symlinks and paths that resolve outside it, so a planted link cannot make the extension touch other files.
+- **No symlink escapes.** Every read and write inside `.requests` refuses symlinks, a symlinked `.requests` folder and paths that resolve outside it, so a planted link cannot make the extension touch other files.
+- **Trusted workspaces only.** The extension is disabled in Restricted Mode and in virtual workspaces.
 - **Logic without VS Code.** File access, variables, masking, formatting and sending are plain Node modules tested with `node`; the VS Code layer is covered by a smoke test with a stubbed `vscode` module.
 
 The file format and the full behavior are in [SPEC.md](SPEC.md).
@@ -80,7 +81,7 @@ The file format and the full behavior are in [SPEC.md](SPEC.md).
 - HTTP only: no redirect following, no auth other than headers, no body other than text, no import from other clients
 - Self-signed certificates are rejected
 - Dotenv values cannot span several lines
-- Masking covers the plain, URL-encoded, base64 and JSON-escaped forms of a secret; an API can still return it in another form
+- Masking covers the plain, URL-encoded, base64, JSON-escaped and punycode forms of a secret, ignoring case; an API can still return it in another form, and then it reaches the request tab and a saved response
 - Requests without secrets can go to any host, including the local network
 - Developed and tested on macOS; Linux and Windows are not tested
 
