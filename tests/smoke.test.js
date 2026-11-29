@@ -15,7 +15,7 @@ const {RequestModel}=require(D+'/request-model'),{RequestTree}=require(D+'/reque
 const mem=new Map();const context={workspaceState:{get:(k)=>mem.get(k),update:async(k,v)=>{v===undefined?mem.delete(k):mem.set(k,v)}},subscriptions:[],extensionUri:{fsPath:D}};
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const srv=http.createServer((q,res)=>{if(q.url==='/slow'){res.writeHead(200);return res.write('x')}res.writeHead(q.url==='/missing'?404:200,{'content-type':'application/json'});res.end('{"id":1234567890123456789,"url":"'+q.url+'"}')}).listen(0);await new Promise(r=>srv.on('listening',r));
+ const seen=[];const srv=http.createServer((q,res)=>{seen.push(q.method+' '+q.url);if(q.url==='/leak'){const t=String(q.headers.authorization).slice(7);res.writeHead(200,'OK '+t,{'x-echo':t,'content-type':'application/json'});return res.end(JSON.stringify({token:t}))}if(q.url==='/slow'){res.writeHead(200);return res.write('x')}res.writeHead(q.url==='/missing'?404:200,{'content-type':'application/json'});res.end('{"id":1234567890123456789,"url":"'+q.url+'"}')}).listen(0);await new Promise(r=>srv.on('listening',r));
  const base='http://127.0.0.1:'+srv.address().port;const R=P+'/.requests';
  fs.writeFileSync(R+'/env.json',JSON.stringify({base}));fs.writeFileSync(R+'/env.dev.json',JSON.stringify({base}));
  const mk=(f,o)=>fs.writeFileSync(R+'/api/'+f+'.request.json',JSON.stringify(o));
@@ -79,5 +79,23 @@ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
  const twoSaved=store.listResponseFiles(R+'/api/test-agent-1/two.request.json'),threeSaved=store.listResponseFiles(bad);assert.strictEqual(twoSaved.length,1);assert(threeSaved.length>=2);
  assert.strictEqual(path.basename(twoSaved[0]).slice(0,19),path.basename(threeSaved[0]).slice(0,19));
  console.log('gitignore:',fs.readFileSync(R+'/.gitignore','utf8').trim().split('\n').join(' '));
+ // the webview gets responses and errors with secret values masked (the secrets file is served from memory)
+ const safeFs=require(D+'/safe-fs'),SECRET_FILE=require(D+'/variables').SECRET_FILE,origRead=safeFs.readTextFileIfExists;
+ safeFs.readTextFileIfExists=(root,f)=>path.basename(f)===SECRET_FILE?'token=SMOKE-TOKEN-9876\nallowedHosts=127.0.0.1\n':origRead(root,f);
+ const leakFile=R+'/api/base/leak.request.json';fs.writeFileSync(leakFile,JSON.stringify({method:'GET',url:'{{base}}/leak',headers:[{name:'Authorization',value:'Bearer {{token}}'}]}));
+ panels.open(leakFile);const p6=vscodeStub.last;await p6.recv({type:'ready'});await p6.recv({type:'send',request:p6.posted[0].request});
+ const leak=p6.posted.at(-1);assert.strictEqual(leak.type,'response');assert(!JSON.stringify(leak).includes('SMOKE-TOKEN-9876'),JSON.stringify(leak));
+ assert.strictEqual(leak.response.statusText,'OK {{token}}');assert(leak.response.rawHeaders.includes('{{token}}')&&leak.response.body.includes('{{token}}')&&leak.response.pretty.includes('{{token}}'));
+ panels.reportSendFailure(leakFile,p6,new Error('connect failed for smoke-token-9876'),panels.lastOutcomes.get(leakFile).snapshot);assert.strictEqual(p6.posted.at(-1).message,'connect failed for {{token}}');
+ safeFs.readTextFileIfExists=origRead;console.log('webview masking ok');
+ // Run all sends what was confirmed: a file changed to DELETE after the confirmation still goes out as the confirmed GET
+ fs.mkdirSync(R+'/api/run-check');const mkRun=(n,o)=>fs.writeFileSync(R+'/api/run-check/'+n+'.request.json',JSON.stringify(o));
+ mkRun('a',{method:'POST',url:'{{base}}/run-a',headers:[]});mkRun('b',{method:'GET',url:'{{base}}/run-b',headers:[]});mkRun('c',{method:'GET',url:'{{base}}/run-c',headers:[{name:'X-HTTP-Method-Override',value:'DELETE'}]});
+ await model.refreshDir(R);const runCheck=tree.getChildren(tree.getChildren(tree.getChildren()[0])[0]).find(x=>x.name==='run-check');
+ const origWarn=vscodeStub.window.showWarningMessage;let confirmDetail;
+ vscodeStub.window.showWarningMessage=async(m,o)=>{confirmDetail=o.detail;mkRun('b',{method:'DELETE',url:'{{base}}/run-b',headers:[]});return 'Run'};
+ seen.length=0;await runFolder(runCheck,{model,environments});vscodeStub.window.showWarningMessage=origWarn;
+ assert.strictEqual(confirmDetail,'Not read-only: POST ×1, GET with method override ×1.');assert.deepStrictEqual(seen,['POST /run-a','GET /run-b','GET /run-c']);
+ assert.strictEqual(JSON.parse(fs.readFileSync(store.listResponseFiles(R+'/api/run-check/b.request.json')[0],'utf8')).request.method,'GET');console.log('run all sends what was confirmed ok');
  srv.close();console.log('SMOKE OK');process.exit(0);
 })().catch(e=>{console.error('FAIL',e);process.exit(1)});

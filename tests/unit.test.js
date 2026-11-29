@@ -10,7 +10,7 @@ assert.deepStrictEqual(JSON.parse(f),JSON.parse(raw));assert.strictEqual(formatJ
 // --- dotenv
 assert.deepStrictEqual(v.parseDotenv('A=abc # c\nB="x y" # c\nC=\'q\'\nexport D=1\n#z\nE=a#b'),{A:'abc',B:'x y',C:'q',D:'1',E:'a#b'});console.log('dotenv ok');
 // --- secret policy (synthetic contexts)
-const ctx={values:{baseUrl:'https://api.example.com',tok:'S3CRET-VALUE'},secretNames:new Set(['tok']),sources:{baseUrl:'env.json',tok:'SECRETS'},allowedHosts:['api.example.com','*.example.org'],problems:[]};
+const ctx={values:{baseUrl:'https://api.example.com',tok:'S3CRET-VALUE'},secretNames:new Set(['tok']),sources:{baseUrl:'env.json',tok:'SECRETS'},allowedHostsByFile:{SECRETS:['api.example.com','*.example.org']},problems:[]};
 const req=(url)=>({method:'GET',url,headers:[{name:'Authorization',value:'Bearer {{tok}}',enabled:true}],body:''});
 let r=v.resolveRequest(req('{{baseUrl}}/x'),ctx);assert.deepStrictEqual(r.secrets,['tok']);assert.strictEqual(v.secretPolicyViolation(r.resolved.url,r.secrets,ctx),null);
 r=v.resolveRequest(req('https://evil.example/x'),ctx);assert(/may only be sent to hosts/.test(v.secretPolicyViolation(r.resolved.url,r.secrets,ctx)));
