@@ -71,10 +71,7 @@ function sendHttp({ method, url, headers, body }, { timeoutMs = DEFAULT_TIMEOUT_
 
     let settled = false;
     let request;
-    const timer = setTimeout(() => {
-      request.destroy();
-      finish(reject, new Error(`Timeout after ${timeoutMs} ms`));
-    }, timeoutMs);
+    let timer;
     const onAbort = () => {
       request.destroy();
       finish(reject, cancelledError());
@@ -91,7 +88,7 @@ function sendHttp({ method, url, headers, body }, { timeoutMs = DEFAULT_TIMEOUT_
 
     const startedAt = Date.now();
     const client = target.protocol === 'https:' ? https : http;
-    request = client.request(target, { method, headers: outgoing }, (response) => {
+    const onResponse = (response) => {
       const chunks = [];
       let received = 0;
       let truncated = false;
@@ -121,8 +118,19 @@ function sendHttp({ method, url, headers, body }, { timeoutMs = DEFAULT_TIMEOUT_
         });
       });
       response.on('error', (error) => finish(reject, error));
-    });
+    };
+    try {
+      request = client.request(target, { method, headers: outgoing }, onResponse);
+    } catch (error) {
+      // an invalid header name or value throws before any connection exists
+      reject(error);
+      return;
+    }
 
+    timer = setTimeout(() => {
+      request.destroy();
+      finish(reject, new Error(`Timeout after ${timeoutMs} ms`));
+    }, timeoutMs);
     signal?.addEventListener('abort', onAbort, { once: true });
     request.on('error', (error) => finish(reject, error));
     request.end(payload);
