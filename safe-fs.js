@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 
+// O_NOFOLLOW makes `open` fail on a symlink planted between the check and the open; it is 0 where the
+// platform lacks it (Windows), where the lstat check alone applies. O_NONBLOCK keeps a FIFO from hanging the open.
+const NO_FOLLOW = fs.constants.O_NOFOLLOW ?? 0;
+const NON_BLOCKING = fs.constants.O_NONBLOCK ?? 0;
+
 /**
  * File access that never follows symlinks out of a root directory (the `.requests` folder).
  * The extension host runs as the user, possibly outside the sandbox of a coding agent, so a symlink
@@ -24,7 +29,15 @@ function realpathOfClosestExisting(target) {
   return fs.realpathSync(current);
 }
 
+/** A root that is itself a symlink would move the whole barrier (realpath against realpath) to its target. */
+function assertRootIsNotSymlink(root) {
+  if (lstatOrNull(root)?.isSymbolicLink()) {
+    throw new Error(`Refusing to use a symlinked directory: ${root}`);
+  }
+}
+
 function isInsideRoot(root, target) {
+  assertRootIsNotSymlink(root);
   const realRoot = fs.realpathSync(root);
   const realTarget = realpathOfClosestExisting(target);
   return realTarget === realRoot || realTarget.startsWith(realRoot + path.sep);
@@ -41,9 +54,28 @@ function assertSafeFile(root, file) {
   }
 }
 
+/** Opens `file` without following a symlink in its last component and checks that a regular file was opened. */
+function openRegularFile(file, flags) {
+  const descriptor = fs.openSync(file, flags | NO_FOLLOW | NON_BLOCKING, 0o666);
+  try {
+    if (!fs.fstatSync(descriptor).isFile()) {
+      throw new Error(`Refusing to follow a symlink or non-regular file: ${file}`);
+    }
+    return descriptor;
+  } catch (error) {
+    fs.closeSync(descriptor);
+    throw error;
+  }
+}
+
 function readTextFile(root, file) {
   assertSafeFile(root, file);
-  return fs.readFileSync(file, 'utf8');
+  const descriptor = openRegularFile(file, fs.constants.O_RDONLY);
+  try {
+    return fs.readFileSync(descriptor, 'utf8');
+  } finally {
+    fs.closeSync(descriptor);
+  }
 }
 
 /** Contents of `file`, or null when it does not exist; throws for symlinks and paths outside `root`. */
@@ -57,7 +89,13 @@ function readTextFileIfExists(root, file) {
 /** Writes `file`; with `exclusive` the write fails when the file already exists. */
 function writeTextFile(root, file, content, { exclusive = false } = {}) {
   assertSafeFile(root, file);
-  fs.writeFileSync(file, content, exclusive ? { flag: 'wx' } : undefined);
+  const { O_WRONLY, O_CREAT, O_EXCL, O_TRUNC } = fs.constants;
+  const descriptor = openRegularFile(file, O_WRONLY | O_CREAT | (exclusive ? O_EXCL : O_TRUNC));
+  try {
+    fs.writeFileSync(descriptor, content);
+  } finally {
+    fs.closeSync(descriptor);
+  }
 }
 
 /** Creates `file` with `content` unless it already exists; returns whether it was created. */
@@ -74,6 +112,7 @@ function createTextFileIfMissing(root, file, content) {
  * so a symlinked parent cannot make `mkdir` build folders outside `root`.
  */
 function ensureDirectory(root, directory) {
+  assertRootIsNotSymlink(root);
   if (lstatOrNull(root) === null) {
     fs.mkdirSync(root, { recursive: true });
   }
