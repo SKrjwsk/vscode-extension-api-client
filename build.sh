@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 # Allowlist of files packed into the extension; tests, docs sources and build output stay out.
 INCLUDED=(
     package.json README.md CHANGELOG.md LICENSE
-    extension.js commands.js environments.js format-json.js http-send.js redact.js
+    extension.js commands.js environments.js format-json.js git-index.js http-send.js redact.js
     request-model.js request-panels.js request-store.js request-tree.js run-folder.js
     safe-fs.js send-pipeline.js settings.js variables.js
     media/icon.svg media/icon.png media/webview.js media/webview.css

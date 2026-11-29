@@ -258,7 +258,7 @@ function writeResponseFile(requestFile, snapshot, outcome, { now = new Date() } 
   const result = outcome.response
     ? {
       status: outcome.response.status,
-      statusText: outcome.response.statusText,
+      statusText: redactText(outcome.response.statusText, secrets),
       durationMs: outcome.response.durationMs,
       sizeBytes: outcome.response.sizeBytes,
       truncated: outcome.response.truncated,

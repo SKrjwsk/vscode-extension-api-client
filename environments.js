@@ -37,7 +37,7 @@ class Environments {
     safeFs.createTextFileIfMissing(
       requestsDir,
       secrets,
-      `# Secrets of the ${name} environment, one per line: name=value\n# allowedHosts=api.example.com   (hosts the secrets may be sent to)\n`,
+      `# Secrets of the ${name} environment, one per line: name=value\n# allowedHosts=api.example.com   (hosts the secrets of this file may be sent to)\n`,
     );
     return { shared, secrets };
   }

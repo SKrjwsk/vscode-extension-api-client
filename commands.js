@@ -110,7 +110,7 @@ async function editSecrets(element) {
   safeFs.createTextFileIfMissing(
     requestsDir,
     file,
-    `# Secrets for ${owner}, one per line: name=value\n# allowedHosts=api.example.com   (hosts the secrets may be sent to)\n`,
+    `# Secrets for ${owner}, one per line: name=value\n# allowedHosts=api.example.com   (hosts the secrets of this file may be sent to)\n`,
   );
   store.ensureGitignored(requestsDir);
   await vscode.window.showTextDocument(vscode.Uri.file(file));

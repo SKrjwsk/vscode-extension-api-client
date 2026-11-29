@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const store = require('./request-store');
 const { loadContext, urlSegments, resolveRequest, describeMissing, isProductionEnvironment } = require('./variables');
 const pipeline = require('./send-pipeline');
+const { redactText } = require('./redact');
 const { settings } = require('./settings');
 
 const EDIT_SAVE_DELAY_MS = 600;
@@ -37,6 +38,20 @@ function breadcrumbPrefix(file) {
   const requestsDir = store.requestsDirOf(file);
   const folders = path.relative(requestsDir, path.dirname(file)).split(path.sep).filter(Boolean);
   return folders.length > 0 ? folders.join(' › ') : path.basename(path.dirname(requestsDir));
+}
+
+/**
+ * The response as the webview gets it: secret values in status text, headers and body replaced by `{{name}}`
+ * (the same masking as saved responses). Credential headers stay visible, as they are not the user's secrets.
+ */
+function redactedResponse(response, secrets) {
+  return {
+    ...response,
+    statusText: redactText(response.statusText, secrets),
+    rawHeaders: response.rawHeaders.map((text) => redactText(text, secrets)),
+    body: redactText(response.body, secrets),
+    pretty: response.pretty === null ? null : redactText(response.pretty, secrets),
+  };
 }
 
 function fingerprint(request) {
@@ -217,7 +232,7 @@ class RequestPanels {
 
   /** `failed` for a request that was not sent; undefined variables come with hints for the card. */
   notSentMessage(file, prepared) {
-    const message = { type: 'failed', message: prepared.message, kind: prepared.reason };
+    const message = { type: 'failed', message: redactText(prepared.message, prepared.snapshot.secrets), kind: prepared.reason };
     if (prepared.reason === 'missing') {
       message.missing = describeMissing(store.requestsDirOf(file), prepared.missing);
       message.problems = prepared.problems;
@@ -287,7 +302,7 @@ class RequestPanels {
       const response = await pipeline.sendPrepared(prepared, { timeoutMs: settings().timeoutMs, signal: controller.signal });
       if (this.panels.get(file) === panel) {
         this.lastOutcomes.set(file, { snapshot: prepared.snapshot, outcome: { response } });
-        this.post(file, panel, { type: 'response', response });
+        this.post(file, panel, { type: 'response', response: redactedResponse(response, prepared.snapshot.secrets) });
       }
     } catch (error) {
       this.reportSendFailure(file, panel, error, snapshot);
@@ -320,7 +335,7 @@ class RequestPanels {
     if (snapshot !== null) {
       this.lastOutcomes.set(file, { snapshot, outcome: { error: message } });
     }
-    this.post(file, panel, { type: 'failed', message, kind: 'network' });
+    this.post(file, panel, { type: 'failed', message: redactText(message, snapshot?.secrets ?? {}), kind: 'network' });
   }
 
   /** Saves the last outcome (response or error) of this request: what was sent, kept in the host, not taken from the webview. */
