@@ -62,7 +62,7 @@ Then run **Developer: Reload Window**.
 
 - **The host does everything, the webview only displays.** Reading files, resolving variables, sending and saving run in the extension host. The request tab receives variable names and states (`public`, `secret`, `missing`) instead of secret values, and responses and errors with secret values replaced by `{{name}}`.
 - **Nothing literal reaches the server.** An undefined `{{variable}}`, an invalid placeholder or a placeholder inside a variable value stops the send, and the tab lists what is missing and which environment defines it.
-- **Secrets follow the allow list, not the URL.** `allowedHosts` lives in the same gitignored file as the secret and applies only to the secrets of that file. Changing `baseUrl` in a committed `env.json` cannot redirect the token to another host, a secrets file committed to git is refused, and plain `http` is refused except for loopback.
+- **Secrets follow the allow list, not the URL.** `allowedHosts` lives in the same gitignored file as the secret and applies only to the secrets of that file. Changing `baseUrl` in a committed `env.json` cannot redirect the token to another host, secrets from a secrets file the git index lists as tracked are not sent (best effort, see Limitations), and plain `http` is refused except for loopback.
 - **Responses stay as the server sent them.** JSON is re-indented without parsing, so large integers, `1.10` and duplicate keys are not altered. Headers are shown raw, in their original order.
 - **No symlink escapes.** Every read and write inside `.requests` refuses symlinks, a symlinked `.requests` folder and paths that resolve outside it, so a planted link cannot make the extension touch other files.
 - **Trusted workspaces only.** The extension is disabled in Restricted Mode and in virtual workspaces.
@@ -83,6 +83,7 @@ The file format and the full behavior are in [SPEC.md](SPEC.md).
 - Dotenv values cannot span several lines
 - Masking covers the plain, URL-encoded, base64, JSON-escaped and punycode forms of a secret, ignoring case; an API can still return it in another form, and then it reaches the request tab and a saved response
 - Requests without secrets can go to any host, including the local network
+- Detecting a secrets file tracked by git is best effort: a split index, an index above 64 MB or an unreadable index counts as not tracked (see [SPEC.md](SPEC.md))
 - Developed and tested on macOS; Linux and Windows are not tested
 
 ## License

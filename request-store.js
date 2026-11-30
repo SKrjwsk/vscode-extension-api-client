@@ -189,11 +189,11 @@ function responsesDirOf(requestFile) {
   );
 }
 
-/** Saved responses of a request, newest first (file names start with the timestamp). */
+/** Saved responses of a request, newest first (file names start with the timestamp); symlinks are skipped. */
 function listResponseFiles(requestFile) {
   const directory = responsesDirOf(requestFile);
   try {
-    return fs.readdirSync(directory)
+    return safeFs.listRegularFiles(requestsDirOf(requestFile), directory)
       .filter((name) => name.endsWith('.json'))
       .map((name) => name.slice(0, -'.json'.length))
       .sort()
@@ -207,22 +207,16 @@ function listResponseFiles(requestFile) {
 /**
  * HTTP status and environment of a saved response, read from the first bytes only
  * (both are written before request, headers and body); `null` when absent or unreadable.
+ * Read through the symlink barrier: a FIFO or a symlink named like a saved response is refused.
  */
 function readResponseSummary(file) {
-  let descriptor;
   try {
-    descriptor = fs.openSync(file, 'r');
-    const head = Buffer.alloc(SUMMARY_BYTES);
-    const text = head.toString('utf8', 0, fs.readSync(descriptor, head, 0, head.length, 0));
+    const text = safeFs.readTextHead(requestsDirOf(file), file, SUMMARY_BYTES);
     const status = /"status":\s*(\d+)/.exec(text);
     const environment = /"environment":\s*"([^"]*)"/.exec(text);
     return { status: status ? Number(status[1]) : null, environment: environment ? environment[1] : null };
   } catch {
     return { status: null, environment: null };
-  } finally {
-    if (descriptor !== undefined) {
-      fs.closeSync(descriptor);
-    }
   }
 }
 

@@ -113,7 +113,6 @@ function sendHttp({ method, url, headers, body }, { timeoutMs = DEFAULT_TIMEOUT_
           truncated: decoded.truncated,
           httpVersion: response.httpVersion,
           rawHeaders: response.rawHeaders,
-          contentType: String(response.headers['content-type'] ?? ''),
           body: decoded.text,
         });
       });

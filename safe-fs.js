@@ -78,6 +78,26 @@ function readTextFile(root, file) {
   }
 }
 
+/** The first `bytes` bytes of `file` as text, with the same checks as `readTextFile`. */
+function readTextHead(root, file, bytes) {
+  assertSafeFile(root, file);
+  const descriptor = openRegularFile(file, fs.constants.O_RDONLY);
+  try {
+    const head = Buffer.alloc(bytes);
+    return head.toString('utf8', 0, fs.readSync(descriptor, head, 0, bytes, 0));
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
+/** Names of the regular files directly in `directory` inside `root` (symlinks skipped); empty when it does not exist. */
+function listRegularFiles(root, directory) {
+  if (lstatOrNull(directory) === null || !isInsideRoot(root, directory)) {
+    return [];
+  }
+  return fs.readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name);
+}
+
 /** Contents of `file`, or null when it does not exist; throws for symlinks and paths outside `root`. */
 function readTextFileIfExists(root, file) {
   if (lstatOrNull(file) === null) {
@@ -122,4 +142,4 @@ function ensureDirectory(root, directory) {
   fs.mkdirSync(directory, { recursive: true });
 }
 
-module.exports = { readTextFile, readTextFileIfExists, writeTextFile, createTextFileIfMissing, ensureDirectory, lstatOrNull };
+module.exports = { readTextFile, readTextHead, listRegularFiles, readTextFileIfExists, writeTextFile, createTextFileIfMissing, ensureDirectory, lstatOrNull };
